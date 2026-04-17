@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vérification Quittance — ImmoRent 243</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+
+body {
+background:#080c1a;
+color:#fff;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.card {
+background:#1a1f3a;
+border:1px solid rgba(201,168,76,0.3);
+border-radius:16px;
+max-width:480px;
+width:100%;
+padding:32px;
+}
+
+.logo {
+text-align:center;
+margin-bottom:24px;
+}
+
+.logo h1 {
+font-size:24px;
+font-weight:900;
+}
+
+.gold { color:#c9a84c; }
+.blue { color:#a0aeff; }
+
+.logo p {
+color:#c9a84c88;
+font-size:12px;
+margin-top:4px;
+}
+
+.badge {
+display:inline-flex;
+align-items:center;
+gap:8px;
+background:rgba(52,211,153,0.1);
+border:1px solid rgba(52,211,153,0.3);
+border-radius:999px;
+padding:6px 16px;
+color:#34d399;
+font-size:13px;
+font-weight:600;
+margin-bottom:24px;
+}
+
+.badge-error {
+background:rgba(239,68,68,0.1);
+border-color:rgba(239,68,68,0.3);
+color:#f87171;
+}
+
+.section { margin-bottom:20px; }
+
+.section-title {
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:1px;
+color:#5a6490;
+margin-bottom:10px;
+}
+
+.row {
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px 0;
+border-bottom:1px solid rgba(100,115,200,0.15);
+}
+
+.row:last-child {
+border-bottom:none;
+}
+
+.label {
+color:#9898b8;
+font-size:13px;
+}
+
+.value {
+font-size:13px;
+font-weight:600;
+color:#eef0ff;
+text-align:right;
+}
+
+.value.gold {
+color:#c9a84c;
+font-size:18px;
+}
+
+.ref {
+text-align:center;
+margin-top:20px;
+padding:12px;
+background:rgba(201,168,76,0.05);
+border-radius:8px;
+border:1px dashed rgba(201,168,76,0.2);
+}
+
+.ref p {
+font-size:11px;
+color:#5a6490;
+}
+
+.ref code {
+font-size:13px;
+color:#c9a84c;
+letter-spacing:1px;
+}
+
+.footer {
+text-align:center;
+margin-top:24px;
+font-size:11px;
+color:#5a6490;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="app">
+
+<div class="logo">
+<h1>
+<span class="gold">ImmoRent</span>
+<span class="blue">-243</span>
+</h1>
+<p>Solution ImmoaHub</p>
+</div>
+
+<div id="content"></div>
+
+<div class="footer">
+immorent243.io · Vérification automatique
+</div>
+
+</div>
+
+
+<script>
+
+function decodeData() {
+try {
+const params = new URLSearchParams(window.location.search);
+const d = params.get('d');
+if (!d) return null;
+return JSON.parse(atob(d));
+} catch(e) {
+return null;
+}
+}
+
+function fmt(n, devise) {
+if (!n) return "—";
+return Number(n).toLocaleString('fr-FR') + " " + (devise || "CDF");
+}
+
+const data = decodeData();
+const el = document.getElementById("content");
+
+if (!data) {
+
+el.innerHTML = `
+<div style="text-align:center">
+<div class="badge badge-error">❌ QR Code invalide</div>
+<p style="color:#9898b8;margin-top:12px;font-size:14px">
+Ce QR code ne contient pas de données valides ou a été altéré.
+</p>
+</div>
+`;
+
+} else {
+
+el.innerHTML = `
+
+<div style="text-align:center;margin-bottom:20px">
+<div class="badge">✅ Quittance authentique</div>
+</div>
+
+<div class="section">
+<div class="section-title">Période & Montant</div>
+
+<div class="row">
+<span class="label">Période</span>
+<span class="value">${data.mois || "—"}</span>
+</div>
+
+<div class="row">
+<span class="label">Montant total</span>
+<span class="value gold">${fmt(data.montant_total, data.devise)}</span>
+</div>
+
+${data.montant_hc ? `
+<div class="row">
+<span class="label">Loyer HC</span>
+<span class="value">${fmt(data.montant_hc, data.devise)}</span>
+</div>` : ""}
+
+${data.charges ? `
+<div class="row">
+<span class="label">Charges</span>
+<span class="value">${fmt(data.charges, data.devise)}</span>
+</div>` : ""}
+
+<div class="row">
+<span class="label">Statut</span>
+<span class="value" style="color:${data.statut === "Payé" ? "#34d399" : "#f59e0b"}">
+${data.statut || "—"}
+</span>
+</div>
+
+${data.date_paiement ? `
+<div class="row">
+<span class="label">Date paiement</span>
+<span class="value">${data.date_paiement}</span>
+</div>` : ""}
+
+${data.mode_paiement ? `
+<div class="row">
+<span class="label">Mode</span>
+<span class="value">${data.mode_paiement}</span>
+</div>` : ""}
+
+</div>
+
+
+<div class="section">
+<div class="section-title">Locataire & Bien</div>
+
+${data.locataire ? `
+<div class="row">
+<span class="label">Locataire</span>
+<span class="value">${data.locataire}</span>
+</div>` : ""}
+
+${data.bien ? `
+<div class="row">
+<span class="label">Bien</span>
+<span class="value">${data.bien}</span>
+</div>` : ""}
+
+${data.societe ? `
+<div class="row">
+<span class="label">Société</span>
+<span class="value">${data.societe}</span>
+</div>` : ""}
+
+</div>
+
+
+<div class="ref">
+<p>Référence</p>
+<code>${data.ref || "—"}</code>
+</div>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
